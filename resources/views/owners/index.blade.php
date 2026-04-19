@@ -10,7 +10,11 @@
 <div class="container py-5">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>Owners list</h1>
-        <a href="{{ route('owners.create') }}" class="btn btn-primary">Add Owner</a>
+
+        <div class="d-flex gap-2">
+            <a href="{{ route('cars.index') }}" class="btn btn-secondary">Cars</a>
+            <a href="{{ route('owners.create') }}" class="btn btn-primary">Add Owner</a>
+        </div>
     </div>
 
     @if(session('success'))
