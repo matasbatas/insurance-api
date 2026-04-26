@@ -12,7 +12,12 @@
         <h1>Cars list</h1>
         <div class="d-flex gap-2">
             <a href="{{ route('owners.index') }}" class="btn btn-secondary">Owners</a>
-            <a href="{{ route('cars.create') }}" class="btn btn-primary">Add Car</a>
+
+            @auth
+                @if(auth()->user()->role === 'admin')
+                    <a href="{{ route('cars.create') }}" class="btn btn-primary">Add Car</a>
+                @endif
+            @endauth
         </div>
     </div>
 
@@ -45,15 +50,19 @@
                             <td>{{ $car->model }}</td>
                             <td>{{ $car->owner->name ?? '' }} {{ $car->owner->surname ?? '' }}</td>
                             <td>
-                                <a href="{{ route('cars.edit', $car) }}" class="btn btn-warning btn-sm">Edit</a>
+                                @auth
+                                    @if(auth()->user()->role === 'admin')
+                                        <a href="{{ route('cars.edit', $car) }}" class="btn btn-warning btn-sm">Edit</a>
 
-                                <form action="{{ route('cars.destroy', $car) }}" method="POST" class="d-inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">
-                                        Delete
-                                    </button>
-                                </form>
+                                        <form action="{{ route('cars.destroy', $car) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    @endif
+                                @endauth
                             </td>
                         </tr>
                     @empty
