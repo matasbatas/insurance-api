@@ -1,22 +1,24 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Owners list</title>
+    <title>{{ __('messages.owners_list') }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
 <div class="container py-5">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1>Owners list</h1>
+        <h1>{{ __('messages.owners_list') }}</h1>
 
         <div class="d-flex gap-2">
-            <a href="{{ route('cars.index') }}" class="btn btn-secondary">Cars</a>
+            <a href="{{ route('lang.switch', 'lt') }}" class="btn btn-outline-dark btn-sm">LT</a>
+            <a href="{{ route('lang.switch', 'en') }}" class="btn btn-outline-dark btn-sm">EN</a>
+            <a href="{{ route('cars.index') }}" class="btn btn-secondary">{{ __('messages.cars') }}</a>
 
             @auth
                 @if(auth()->user()->role === 'admin')
-                    <a href="{{ route('owners.create') }}" class="btn btn-primary">Add Owner</a>
+                    <a href="{{ route('owners.create') }}" class="btn btn-primary">{{ __('messages.add_owner') }}</a>
                 @endif
             @endauth
         </div>
@@ -34,13 +36,13 @@
                 <table class="table table-bordered table-striped align-middle">
                     <thead>
                     <tr>
-                        <th>ID</th>
-                        <th>Name</th>
-                        <th>Surname</th>
-                        <th>Phone</th>
-                        <th>Email</th>
-                        <th>Address</th>
-                        <th width="180">Actions</th>
+                        <th>{{ __('messages.id') }}</th>
+                        <th>{{ __('messages.name') }}</th>
+                        <th>{{ __('messages.surname') }}</th>
+                        <th>{{ __('messages.phone') }}</th>
+                        <th>{{ __('messages.email') }}</th>
+                        <th>{{ __('messages.address') }}</th>
+                        <th width="180">{{ __('messages.actions') }}</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -55,13 +57,13 @@
                             <td>
                                 @auth
                                     @if(auth()->user()->role === 'admin')
-                                        <a href="{{ route('owners.edit', $owner) }}" class="btn btn-warning btn-sm">Edit</a>
+                                        <a href="{{ route('owners.edit', $owner) }}" class="btn btn-warning btn-sm">{{ __('messages.edit') }}</a>
 
                                         <form action="{{ route('owners.destroy', $owner) }}" method="POST" class="d-inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">
-                                                Delete
+                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('{{ __('messages.are_you_sure') }}')">
+                                                {{ __('messages.delete') }}
                                             </button>
                                         </form>
                                     @endif
@@ -70,7 +72,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center">No owners found.</td>
+                            <td colspan="7" class="text-center">{{ __('messages.no_owners_found') }}</td>
                         </tr>
                     @endforelse
                     </tbody>

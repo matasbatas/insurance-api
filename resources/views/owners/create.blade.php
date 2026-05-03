@@ -1,58 +1,48 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Owner</title>
+    <title>{{ __('messages.add_owner') }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
 <div class="container py-5">
     <div class="card shadow-sm mx-auto" style="max-width: 700px;">
         <div class="card-body">
-            <h1 class="mb-4">Add Owner</h1>
-
-            @if ($errors->any())
-                <div class="alert alert-danger">
-                    <ul class="mb-0">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+            <h1 class="mb-4">{{ __('messages.add_owner') }}</h1>
 
             <form action="{{ route('owners.store') }}" method="POST">
                 @csrf
 
                 <div class="mb-3">
-                    <label class="form-label">Name</label>
+                    <label class="form-label">{{ __('messages.name') }}</label>
                     <input type="text" name="name" class="form-control" value="{{ old('name') }}">
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Surname</label>
+                    <label class="form-label">{{ __('messages.surname') }}</label>
                     <input type="text" name="surname" class="form-control" value="{{ old('surname') }}">
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Phone</label>
+                    <label class="form-label">{{ __('messages.phone') }}</label>
                     <input type="text" name="phone" class="form-control" value="{{ old('phone') }}">
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Email</label>
+                    <label class="form-label">{{ __('messages.email') }}</label>
                     <input type="email" name="email" class="form-control" value="{{ old('email') }}">
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Address</label>
+                    <label class="form-label">{{ __('messages.address') }}</label>
                     <input type="text" name="address" class="form-control" value="{{ old('address') }}">
                 </div>
 
                 <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-success">Save</button>
-                    <a href="{{ route('owners.index') }}" class="btn btn-secondary">Back</a>
+                    <button type="submit" class="btn btn-success">{{ __('messages.save') }}</button>
+                    <a href="{{ route('owners.index') }}" class="btn btn-secondary">{{ __('messages.back') }}</a>
                 </div>
             </form>
         </div>
