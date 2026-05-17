@@ -12,33 +12,83 @@
         <div class="card-body">
             <h1 class="mb-4">{{ __('messages.edit_owner') }}</h1>
 
+            @if($errors->any())
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             <form action="{{ route('owners.update', $owner) }}" method="POST">
                 @csrf
                 @method('PUT')
 
                 <div class="mb-3">
                     <label class="form-label">{{ __('messages.name') }}</label>
-                    <input type="text" name="name" class="form-control" value="{{ old('name', $owner->name) }}">
+                    <input
+                        type="text"
+                        name="name"
+                        class="form-control @error('name') is-invalid @enderror"
+                        value="{{ old('name', $owner->name) }}"
+                    >
+                    @error('name')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label">{{ __('messages.surname') }}</label>
-                    <input type="text" name="surname" class="form-control" value="{{ old('surname', $owner->surname) }}">
+                    <input
+                        type="text"
+                        name="surname"
+                        class="form-control @error('surname') is-invalid @enderror"
+                        value="{{ old('surname', $owner->surname) }}"
+                    >
+                    @error('surname')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label">{{ __('messages.phone') }}</label>
-                    <input type="text" name="phone" class="form-control" value="{{ old('phone', $owner->phone) }}">
+                    <input
+                        type="text"
+                        name="phone"
+                        class="form-control @error('phone') is-invalid @enderror"
+                        value="{{ old('phone', $owner->phone) }}"
+                    >
+                    @error('phone')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label">{{ __('messages.email') }}</label>
-                    <input type="email" name="email" class="form-control" value="{{ old('email', $owner->email) }}">
+                    <input
+                        type="email"
+                        name="email"
+                        class="form-control @error('email') is-invalid @enderror"
+                        value="{{ old('email', $owner->email) }}"
+                    >
+                    @error('email')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label">{{ __('messages.address') }}</label>
-                    <input type="text" name="address" class="form-control" value="{{ old('address', $owner->address) }}">
+                    <input
+                        type="text"
+                        name="address"
+                        class="form-control @error('address') is-invalid @enderror"
+                        value="{{ old('address', $owner->address) }}"
+                    >
+                    @error('address')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="d-flex gap-2">
