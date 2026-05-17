@@ -33,6 +33,12 @@ return [
     'no_owners_found' => 'Savininkų nerasta.',
     'are_you_sure' => 'Ar tikrai norite ištrinti?',
 
+    'photos' => 'Nuotraukos',
+    'current_photos' => 'Dabartinės nuotraukos',
+    'upload_new_photos' => 'Įkelti naujas nuotraukas',
+    'delete_photo' => 'Ištrinti šią nuotrauką',
+    'no_photos_found' => 'Nuotraukų nėra.',
+
     'lt' => 'LT',
     'en' => 'EN',
 ];

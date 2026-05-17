@@ -22,7 +22,7 @@
                 </div>
             @endif
 
-            <form action="{{ route('cars.store') }}" method="POST">
+            <form action="{{ route('cars.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
 
                 <div class="mb-3">
@@ -76,6 +76,19 @@
                     </select>
                     @error('owner_id')
                     <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">{{ __('messages.photos') }}</label>
+                    <input
+                        type="file"
+                        name="photos[]"
+                        multiple
+                        class="form-control @error('photos.*') is-invalid @enderror"
+                    >
+                    @error('photos.*')
+                    <div class="invalid-feedback d-block">{{ $message }}</div>
                     @enderror
                 </div>
 

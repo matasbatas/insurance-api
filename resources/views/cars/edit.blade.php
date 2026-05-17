@@ -8,7 +8,7 @@
 </head>
 <body class="bg-light">
 <div class="container py-5">
-    <div class="card shadow-sm mx-auto" style="max-width: 700px;">
+    <div class="card shadow-sm mx-auto" style="max-width: 900px;">
         <div class="card-body">
             <h1 class="mb-4">{{ __('messages.edit_car') }}</h1>
 
@@ -22,7 +22,7 @@
                 </div>
             @endif
 
-            <form action="{{ route('cars.update', $car) }}" method="POST">
+            <form action="{{ route('cars.update', $car) }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
 
@@ -76,6 +76,45 @@
                     </select>
                     @error('owner_id')
                     <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">{{ __('messages.current_photos') }}</label>
+
+                    @if($car->photos->count())
+                        <div class="row">
+                            @foreach($car->photos as $photo)
+                                <div class="col-md-4 mb-3">
+                                    <div class="card">
+                                        <img src="{{ asset('storage/' . $photo->photo) }}" class="card-img-top" style="height: 220px; object-fit: cover;" alt="Car photo">
+                                        <div class="card-body">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="delete_photos[]" value="{{ $photo->id }}" id="photo{{ $photo->id }}">
+                                                <label class="form-check-label" for="photo{{ $photo->id }}">
+                                                    {{ __('messages.delete_photo') }}
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="text-muted">{{ __('messages.no_photos_found') }}</p>
+                    @endif
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">{{ __('messages.upload_new_photos') }}</label>
+                    <input
+                        type="file"
+                        name="photos[]"
+                        multiple
+                        class="form-control @error('photos.*') is-invalid @enderror"
+                    >
+                    @error('photos.*')
+                    <div class="invalid-feedback d-block">{{ $message }}</div>
                     @enderror
                 </div>
 

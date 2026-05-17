@@ -33,6 +33,12 @@ return [
     'no_owners_found' => 'No owners found.',
     'are_you_sure' => 'Are you sure?',
 
+    'photos' => 'Photos',
+    'current_photos' => 'Current photos',
+    'upload_new_photos' => 'Upload new photos',
+    'delete_photo' => 'Delete this photo',
+    'no_photos_found' => 'No photos found.',
+
     'lt' => 'LT',
     'en' => 'EN',
 ];

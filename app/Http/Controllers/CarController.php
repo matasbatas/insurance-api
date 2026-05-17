@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Car;
 use App\Models\Owner;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
 
 class CarController extends Controller
 {
@@ -23,40 +23,30 @@ class CarController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate(
-            [
-                'reg_number' => [
-                    'required',
-                    'string',
-                    'max:20',
-                    'regex:/^[A-Z0-9-]+$/',
-                    'unique:cars,reg_number',
-                ],
-                'brand' => 'required|string|max:100',
-                'model' => 'required|string|max:100',
-                'owner_id' => 'required|exists:owners,id',
-            ],
-            [
-                'reg_number.required' => 'Valstybinis numeris yra privalomas.',
-                'reg_number.string' => 'Valstybinis numeris turi būti tekstas.',
-                'reg_number.max' => 'Valstybinis numeris negali būti ilgesnis nei 20 simbolių.',
-                'reg_number.regex' => 'Valstybinis numeris gali turėti tik didžiąsias raides, skaičius ir brūkšnelį.',
-                'reg_number.unique' => 'Toks valstybinis numeris jau egzistuoja.',
+        $data = $request->validate([
+            'reg_number' => 'required|string|max:255',
+            'brand' => 'required|string|max:255',
+            'model' => 'required|string|max:255',
+            'owner_id' => 'required|exists:owners,id',
+            'photos.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ]);
 
-                'brand.required' => 'Markė yra privaloma.',
-                'brand.string' => 'Markė turi būti tekstas.',
-                'brand.max' => 'Markė negali būti ilgesnė nei 100 simbolių.',
+        $car = Car::create([
+            'reg_number' => $data['reg_number'],
+            'brand' => $data['brand'],
+            'model' => $data['model'],
+            'owner_id' => $data['owner_id'],
+        ]);
 
-                'model.required' => 'Modelis yra privalomas.',
-                'model.string' => 'Modelis turi būti tekstas.',
-                'model.max' => 'Modelis negali būti ilgesnis nei 100 simbolių.',
+        if ($request->hasFile('photos')) {
+            foreach ($request->file('photos') as $photo) {
+                $path = $photo->store('cars', 'public');
 
-                'owner_id.required' => 'Savininką pasirinkti privaloma.',
-                'owner_id.exists' => 'Pasirinktas savininkas neegzistuoja.',
-            ]
-        );
-
-        Car::create($data);
+                $car->photos()->create([
+                    'photo' => $path,
+                ]);
+            }
+        }
 
         return redirect()->route('cars.index')->with('success', 'Car created successfully.');
     }
@@ -69,51 +59,58 @@ class CarController extends Controller
     public function edit(Car $car)
     {
         $owners = Owner::all();
+        $car->load('photos');
+
         return view('cars.edit', compact('car', 'owners'));
     }
 
     public function update(Request $request, Car $car)
     {
-        $data = $request->validate(
-            [
-                'reg_number' => [
-                    'required',
-                    'string',
-                    'max:20',
-                    'regex:/^[A-Z0-9-]+$/',
-                    Rule::unique('cars', 'reg_number')->ignore($car->id),
-                ],
-                'brand' => 'required|string|max:100',
-                'model' => 'required|string|max:100',
-                'owner_id' => 'required|exists:owners,id',
-            ],
-            [
-                'reg_number.required' => 'Valstybinis numeris yra privalomas.',
-                'reg_number.string' => 'Valstybinis numeris turi būti tekstas.',
-                'reg_number.max' => 'Valstybinis numeris negali būti ilgesnis nei 20 simbolių.',
-                'reg_number.regex' => 'Valstybinis numeris gali turėti tik didžiąsias raides, skaičius ir brūkšnelį.',
-                'reg_number.unique' => 'Toks valstybinis numeris jau egzistuoja.',
+        $data = $request->validate([
+            'reg_number' => 'required|string|max:255',
+            'brand' => 'required|string|max:255',
+            'model' => 'required|string|max:255',
+            'owner_id' => 'required|exists:owners,id',
+            'photos.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'delete_photos' => 'nullable|array',
+            'delete_photos.*' => 'exists:car_photos,id',
+        ]);
 
-                'brand.required' => 'Markė yra privaloma.',
-                'brand.string' => 'Markė turi būti tekstas.',
-                'brand.max' => 'Markė negali būti ilgesnė nei 100 simbolių.',
+        $car->update([
+            'reg_number' => $data['reg_number'],
+            'brand' => $data['brand'],
+            'model' => $data['model'],
+            'owner_id' => $data['owner_id'],
+        ]);
 
-                'model.required' => 'Modelis yra privalomas.',
-                'model.string' => 'Modelis turi būti tekstas.',
-                'model.max' => 'Modelis negali būti ilgesnis nei 100 simbolių.',
+        if ($request->filled('delete_photos')) {
+            $photosToDelete = $car->photos()->whereIn('id', $request->delete_photos)->get();
 
-                'owner_id.required' => 'Savininką pasirinkti privaloma.',
-                'owner_id.exists' => 'Pasirinktas savininkas neegzistuoja.',
-            ]
-        );
+            foreach ($photosToDelete as $photo) {
+                Storage::disk('public')->delete($photo->photo);
+                $photo->delete();
+            }
+        }
 
-        $car->update($data);
+        if ($request->hasFile('photos')) {
+            foreach ($request->file('photos') as $photo) {
+                $path = $photo->store('cars', 'public');
+
+                $car->photos()->create([
+                    'photo' => $path,
+                ]);
+            }
+        }
 
         return redirect()->route('cars.index')->with('success', 'Car updated successfully.');
     }
 
     public function destroy(Car $car)
     {
+        foreach ($car->photos as $photo) {
+            Storage::disk('public')->delete($photo->photo);
+        }
+
         $car->delete();
 
         return redirect()->route('cars.index')->with('success', 'Car deleted successfully.');
