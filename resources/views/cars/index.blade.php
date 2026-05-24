@@ -16,11 +16,9 @@
             <a href="{{ route('lang.switch', 'en') }}" class="btn btn-outline-dark btn-sm">EN</a>
             <a href="{{ route('owners.index') }}" class="btn btn-secondary">{{ __('messages.owners') }}</a>
 
-            @auth
-                @if(auth()->user()->role === 'admin')
-                    <a href="{{ route('cars.create') }}" class="btn btn-primary">{{ __('messages.add_car') }}</a>
-                @endif
-            @endauth
+            @can('create', App\Models\Car::class)
+                <a href="{{ route('cars.create') }}" class="btn btn-primary">{{ __('messages.add_car') }}</a>
+            @endcan
         </div>
     </div>
 
@@ -53,19 +51,19 @@
                             <td>{{ $car->model }}</td>
                             <td>{{ $car->owner->name ?? '' }} {{ $car->owner->surname ?? '' }}</td>
                             <td>
-                                @auth
-                                    @if(auth()->user()->role === 'admin')
-                                        <a href="{{ route('cars.edit', $car) }}" class="btn btn-warning btn-sm">{{ __('messages.edit') }}</a>
+                                @can('update', $car)
+                                    <a href="{{ route('cars.edit', $car) }}" class="btn btn-warning btn-sm">{{ __('messages.edit') }}</a>
+                                @endcan
 
-                                        <form action="{{ route('cars.destroy', $car) }}" method="POST" class="d-inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('{{ __('messages.are_you_sure') }}')">
-                                                {{ __('messages.delete') }}
-                                            </button>
-                                        </form>
-                                    @endif
-                                @endauth
+                                @can('delete', $car)
+                                    <form action="{{ route('cars.destroy', $car) }}" method="POST" class="d-inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('{{ __('messages.are_you_sure') }}')">
+                                            {{ __('messages.delete') }}
+                                        </button>
+                                    </form>
+                                @endcan
                             </td>
                         </tr>
                     @empty

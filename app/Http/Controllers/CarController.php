@@ -11,18 +11,40 @@ class CarController extends Controller
 {
     public function index()
     {
-        $cars = Car::with('owner')->get();
+        $user = auth()->user();
+
+        if ($user->isAdmin() || $user->isReader()) {
+            $cars = Car::with('owner')->get();
+        } else {
+            $cars = Car::with('owner')
+                ->whereHas('owner', function ($query) use ($user) {
+                    $query->where('user_id', $user->id);
+                })
+                ->get();
+        }
+
         return view('cars.index', compact('cars'));
     }
 
     public function create()
     {
-        $owners = Owner::all();
+        $this->authorize('create', Car::class);
+
+        $user = auth()->user();
+
+        if ($user->isAdmin()) {
+            $owners = Owner::all();
+        } else {
+            $owners = Owner::where('user_id', $user->id)->get();
+        }
+
         return view('cars.create', compact('owners'));
     }
 
     public function store(Request $request)
     {
+        $this->authorize('create', Car::class);
+
         $data = $request->validate([
             'reg_number' => 'required|string|max:255',
             'brand' => 'required|string|max:255',
@@ -30,6 +52,13 @@ class CarController extends Controller
             'owner_id' => 'required|exists:owners,id',
             'photos.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
+
+        $owner = Owner::findOrFail($data['owner_id']);
+        $user = auth()->user();
+
+        if (!$user->isAdmin() && $owner->user_id !== $user->id) {
+            abort(403);
+        }
 
         $car = Car::create([
             'reg_number' => $data['reg_number'],
@@ -58,7 +87,16 @@ class CarController extends Controller
 
     public function edit(Car $car)
     {
-        $owners = Owner::all();
+        $this->authorize('update', $car);
+
+        $user = auth()->user();
+
+        if ($user->isAdmin()) {
+            $owners = Owner::all();
+        } else {
+            $owners = Owner::where('user_id', $user->id)->get();
+        }
+
         $car->load('photos');
 
         return view('cars.edit', compact('car', 'owners'));
@@ -66,6 +104,8 @@ class CarController extends Controller
 
     public function update(Request $request, Car $car)
     {
+        $this->authorize('update', $car);
+
         $data = $request->validate([
             'reg_number' => 'required|string|max:255',
             'brand' => 'required|string|max:255',
@@ -75,6 +115,13 @@ class CarController extends Controller
             'delete_photos' => 'nullable|array',
             'delete_photos.*' => 'exists:car_photos,id',
         ]);
+
+        $owner = Owner::findOrFail($data['owner_id']);
+        $user = auth()->user();
+
+        if (!$user->isAdmin() && $owner->user_id !== $user->id) {
+            abort(403);
+        }
 
         $car->update([
             'reg_number' => $data['reg_number'],
@@ -107,6 +154,10 @@ class CarController extends Controller
 
     public function destroy(Car $car)
     {
+        $this->authorize('delete', $car);
+
+        $car->load('photos');
+
         foreach ($car->photos as $photo) {
             Storage::disk('public')->delete($photo->photo);
         }

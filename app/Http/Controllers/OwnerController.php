@@ -10,17 +10,28 @@ class OwnerController extends Controller
 {
     public function index()
     {
-        $owners = Owner::latest()->get();
+        $user = auth()->user();
+
+        if ($user->isAdmin() || $user->isReader()) {
+            $owners = Owner::latest()->get();
+        } else {
+            $owners = Owner::where('user_id', $user->id)->latest()->get();
+        }
+
         return view('owners.index', compact('owners'));
     }
 
     public function create()
     {
+        $this->authorize('create', Owner::class);
+
         return view('owners.create');
     }
 
     public function store(Request $request)
     {
+        $this->authorize('create', Owner::class);
+
         $data = $request->validate(
             [
                 'name' => 'required|string|max:100',
@@ -54,6 +65,8 @@ class OwnerController extends Controller
             ]
         );
 
+        $data['user_id'] = auth()->id();
+
         Owner::create($data);
 
         return redirect()->route('owners.index')->with('success', 'Owner created successfully.');
@@ -66,11 +79,15 @@ class OwnerController extends Controller
 
     public function edit(Owner $owner)
     {
+        $this->authorize('update', $owner);
+
         return view('owners.edit', compact('owner'));
     }
 
     public function update(Request $request, Owner $owner)
     {
+        $this->authorize('update', $owner);
+
         $data = $request->validate(
             [
                 'name' => 'required|string|max:100',
@@ -116,6 +133,8 @@ class OwnerController extends Controller
 
     public function destroy(Owner $owner)
     {
+        $this->authorize('delete', $owner);
+
         $owner->delete();
 
         return redirect()->route('owners.index')->with('success', 'Owner deleted successfully.');
